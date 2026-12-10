@@ -3,53 +3,37 @@ SylSeg Documentation
 
 **SylSeg: Syllable Segmentation with Foundation Models**
 
-SylSeg is a research-oriented toolbox for automatic
-syllable-level speech segmentation using deep learning,
-foundation models, and signal processing techniques.
+SylSeg is a research-oriented toolbox for automatic syllable-level speech
+segmentation using deep learning, foundation models, and signal processing.
+It estimates syllable onset and offset events independently rather than
+transcribing speech.
 
 .. toctree::
-   :maxdepth: 2
-   :caption: Getting Started
+   :maxdepth: 1
+   :caption: Contents
 
-   introduction
    installation
-   quickstart
-
-.. toctree::
-   :maxdepth: 2
-   :caption: User Guide
-
+   Quick start tutorial <quickstart>
    segmentation
    identification
-   realtime
+   Real-time Processing <realtime>
    visualization
+   Model and Performance <models>
+   Module and Function Reference <api>
 
-.. toctree::
-   :maxdepth: 2
-   :caption: Models and Methods
+About SylSeg
+------------
 
-   architecture
-   models
-   evaluation
+* :doc:`introduction` — motivation and research scope.
+* :doc:`architecture` — feature representation and temporal modeling.
+* :doc:`evaluation` — datasets, metrics and reported results.
 
-.. toctree::
-   :maxdepth: 2
-   :caption: Tutorials
+Research and citation
+---------------------
 
-   tutorials
+* :doc:`citation`
+* :doc:`contributors`
+* :doc:`acknowledgements`
+* :doc:`changelog`
 
-.. toctree::
-   :maxdepth: 2
-   :caption: Reference
-
-   api
-   troubleshooting
-
-.. toctree::
-   :maxdepth: 2
-   :caption: About SylSeg
-
-   citation
-   contributors
-   acknowledgements
-   changelog
+`Source code on GitHub <https://github.com/vahidashkani/SylSeg>`_

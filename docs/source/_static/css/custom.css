@@ -3,11 +3,11 @@
 }
 
 .wy-side-nav-search {
-    background-color: #2475A8;
+    background-color: #2980B9;
 }
 
 .wy-nav-side {
-    background-color: #292D32;
+    background-color: #343131;
 }
 
 .wy-menu-vertical header,
@@ -38,4 +38,21 @@
 .rst-content .caption-text {
     font-size: 14px;
     color: #666666;
+}
+
+/* Keep the project name and supplied logo visible in the sidebar. */
+.wy-side-nav-search > a img.logo {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    height: auto;
+    margin: 16px auto;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.wy-menu-vertical a {
+    line-height: 1.45;
+    padding-top: 9px;
+    padding-bottom: 9px;
 }

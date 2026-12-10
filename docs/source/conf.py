@@ -13,20 +13,24 @@ extensions = [
     "nbsphinx",
 ]
 
+
 templates_path = ["_templates"]
 exclude_patterns = []
 language = "en"
 
 html_theme = "sphinx_rtd_theme"
+html_logo = "_static/images/Logo.png"
 html_title = "SylSeg Documentation"
 html_static_path = ["_static"]
 
 html_theme_options = {
-    "navigation_depth": 4,
-    "collapse_navigation": False,
+    "navigation_depth": 1,
+    "collapse_navigation": True,
     "sticky_navigation": True,
+    "logo_only": False,
+    "display_version": True,
     "includehidden": True,
-    "titles_only": False,
+    "titles_only": True,
     "style_nav_header_background": "#2980B9",
 }
 
