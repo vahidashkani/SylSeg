@@ -11,7 +11,7 @@ Before running the segmentation code, make sure that:
 
 - You have downloaded the latest trained model weights and placed
   them in the ``checkpoints`` folder. For more information, see
-  the ``checkpoints`` folder in the GitHub repository.
+  the ``checkpoints`` folder in the `repository README <https://github.com/vahidashkani/SylSeg>`_ repository.
 
 - Your WAV files follow this naming format:
   ``sub-01_run-01_trial-01.wav``.
@@ -19,6 +19,10 @@ Before running the segmentation code, make sure that:
 - Your input ``.tsv`` file follows the required format.
   The ``Syllable`` column must contain values in list format.
 
+.. figure:: _static/images/dataset_template.png
+   :width: 60%
+   :align: center
+   :alt: Annotations
 
 Input preparation
 -----------------
@@ -30,7 +34,7 @@ separate binary targets. Silent intervals do not generate
 boundary labels.
 
 .. figure:: _static/images/annotations.png
-   :width: 90%
+   :width: 60%
    :align: center
    :alt: Annotations
 
@@ -42,7 +46,7 @@ Segmentation example
 --------------------
 
 .. figure:: _static/images/segmentation.png
-   :width: 90%
+   :width: 60%
    :align: center
    :alt: Segmentation
 
