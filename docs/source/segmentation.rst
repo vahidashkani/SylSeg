@@ -9,15 +9,14 @@ Dataset preparation
 
 Before running the segmentation code, make sure that:
 
-- You have downloaded the latest trained model weights and placed
-  them in the ``checkpoints`` folder. For more information, see
-  the ``checkpoints`` folder in the `repository README <https://github.com/vahidashkani/SylSeg>`_ repository.
+- Checkpoints are downloaded automatically unless a local checkpoint is supplied.
+  See :doc:`models`.
 
 - Your WAV files follow this naming format:
   ``sub-01_run-01_trial-01.wav``.
 
 - Your input ``.tsv`` file follows the required format.
-  The ``Syllable`` column must contain values in list format.
+  The ``syllable`` column must contain values in list format.
 
 .. figure:: _static/images/dataset_template.png
    :width: 60%
@@ -56,3 +55,29 @@ Segmentation example
 The model produces separate onset and offset probability
 sequences. The exact inference thresholds and post-processing
 interface will be documented after the implementation is reviewed.
+
+Python inference API
+--------------------
+
+For a single WAV, use ``process_subject(WAV_FOLDER="recording.wav")``.
+It returns onset and offset arrays in seconds and does not save a TSV.
+
+For batch processing:
+
+.. code-block:: python
+
+   from sylseg import process_subject
+
+   results = process_subject(
+       WAV_FOLDER="/path/to/wavs",
+       INPUT_TSV_PATH="/path/to/sub-01.tsv",
+       OUTPUT_FOLDER="/path/to/results",
+       MODEL_VERSION="20260701",
+   )
+
+The TSV requires columns ``subject``, ``run``, ``trial``, ``syllable`` and
+``wav_file`` and must contain exactly one subject. Use list-formatted labels
+such as ``["pa", "ta"]``. The WAV filename is resolved relative to the WAV
+folder. Batch mode returns a DataFrame and writes a subject-named TSV with
+one row per detected segment. Labels are supplied by the input, not predicted
+by the segmentation model.

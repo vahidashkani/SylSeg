@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "SylSeg"
+version = "0.1.0"
+description = "Automatic syllable-level speech segmentation using foundation models"
+readme = "README.md"
+requires-python = ">=3.10"
+
+authors = [
+    {name = "Vahid Ashkanichenarlogh"}
+]
+
+keywords = [
+    "speech segmentation",
+    "syllable segmentation",
+    "deep learning",
+    "speech processing",
+    "foundation models",
+    "Whisper"
+]
+
+dependencies = [
+    "torch>=2.7.1",
+    "torchaudio>=2.7.1",
+    "transformers>=4.53.3",
+    "numpy>=2.2.6",
+    "pandas>=2.3.3",
+    "soundfile>=0.13.1",
+    "matplotlib>=3.10.8",
+    "scipy>=1.15.3",
+    "huggingface-hub>=0.33.0",
+    "sounddevice>=0.5.0",
+    "webrtcvad-wheels>=2.0.14",
+    "openpyxl>=3.1.5",
+]
+
+[project.optional-dependencies]
+online = [
+    "sounddevice>=0.5.1",
+    "webrtcvad-wheels>=2.0.14",
+    "openpyxl>=3.1.5",
+]
+
+[project.urls]
+Homepage = "https://github.com/vahidashkani/SylSeg"
+Documentation = "https://sylseg.readthedocs.io/"
+Repository = "https://github.com/vahidashkani/SylSeg"
+Issues = "https://github.com/vahidashkani/SylSeg/issues"
+Models = "https://huggingface.co/vahidashkanichenarlog/segmentation"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sylseg", "sylseg.*"]

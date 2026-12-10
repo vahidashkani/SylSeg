@@ -1,61 +1,58 @@
 Installation
 ============
 
-Dependencies
-------------
-The required dependencies to use the software are:
+SylSeg requires Python 3.10 or newer. A virtual environment is recommended.
 
-- python >= 3.10
-- torch >= 2.7.1
-- torchaudio >= 2.7.1
-- transformers >= 4.53.3
-- numpy >= 2.2.6
-- pandas >= 2.3.3
-- soundfile >= 0.13.1
-- matplotlib >= 3.10.8
-- scipy >= 1.15.3
-- huggingface_hub >= 0.33.0
+Install the development version
+-------------------------------
 
-Install over pip
-----------------
-This section is currently under development.
+.. code-block:: bash
+
+   python -m venv sylseg_env
+   source sylseg_env/bin/activate
+   python -m pip install --upgrade pip
+   python -m pip install "git+https://github.com/vahidashkani/SylSeg.git@dev"
+
+On Windows, activate with ``sylseg_env\Scripts\activate``. The development
+branch must contain the package configuration before this command works.
+
+Install from PyPI (planned)
+---------------------------
+
+After the public release, installation will be available using:
+
+.. code-block:: bash
+
+   python -m pip install sylseg
+
+This command is not yet a verified public release.
 
 Install for developers
 ----------------------
 
-Alternatively, developers can clone the `SylSeg GitHub
-repository <https://github.com/vahidashkani/SylSeg/>`_ to a
-desired location on their local machine.
+.. code-block:: bash
 
-1. Clone the repository:
+   git clone -b dev https://github.com/vahidashkani/SylSeg.git
+   cd SylSeg
+   python -m pip install -e .
+   python -m pip check
 
-   .. code-block:: bash
+Dependencies are installed from ``pyproject.toml``. Live recording requires
+microphone permission and a working PortAudio installation; on Linux the
+system PortAudio library may need to be installed separately.
 
-      git clone https://github.com/vahidashkani/SylSeg.git
-      cd SylSeg
+Model weights
+-------------
 
-2. Create and activate a virtual environment (recommended):
+Weights are hosted on Hugging Face rather than bundled in the package.
+The first inference may require internet access. See :doc:`models` for
+checkpoint selection and caching. Offline inference also loads Whisper
+resources separately.
 
-   .. code-block:: bash
+Verify installation
+-------------------
 
-      python -m venv sylseg_env
-      source sylseg_env/bin/activate
+.. code-block:: bash
 
-3. Install the required Python dependencies:
-
-   .. code-block:: bash
-
-      pip install torch==2.7.1 torchaudio==2.7.1
-      pip install transformers numpy pandas soundfile
-
-4. Add SylSeg to your Python path by including the following
-   line in your shell startup file (e.g., ``~/.bashrc``,
-   ``~/.bash_profile``, or ``~/.zshrc``):
-
-   .. code-block:: bash
-
-      export PYTHONPATH="/DIR/SylSeg:${PYTHONPATH}"
-
-   Replace ``/DIR`` with the absolute path to the directory
-   containing the cloned SylSeg repository.
-
+   python -c "import sylseg; print(sylseg.__version__)"
+   python -m sylseg.online_inference --self-test

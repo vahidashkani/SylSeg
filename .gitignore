@@ -26,3 +26,11 @@ docs_backup_*/
 # Local archives
 *.zip
 *.tar.gz
+
+# Python packaging
+*.egg-info/
+__pycache__/
+*.py[cod]
+build/
+dist/
+.venv/

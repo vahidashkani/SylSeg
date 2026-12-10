@@ -21,3 +21,24 @@ Related documentation
 
 * :doc:`architecture`
 * :doc:`evaluation`
+
+
+Pretrained checkpoints
+----------------------
+
+The packaged inference uses the Whisper-based model. Checkpoints are hosted
+in the `Hugging Face repository <https://huggingface.co/vahidashkanichenarlog/segmentation>`_.
+Versions follow ``YYYYMMDD/best_syl_YYYYMMDD.pth``. The default is ``20260701``.
+
+.. code-block:: python
+
+   import sylseg
+
+   print(sylseg.list_checkpoint_versions())
+   path = sylseg.download_checkpoint(version="20260701")
+   cached = sylseg.download_checkpoint(version="20260701", local_files_only=True)
+
+Use ``version="latest"`` to discover the newest dated checkpoint online.
+Cache-only mode requires an exact version (or the default). The cache is
+managed by Hugging Face; the checkpoint is not included in the pip package.
+Future checkpoints must remain compatible with the packaged model architecture.

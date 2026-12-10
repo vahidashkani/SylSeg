@@ -1,36 +1,35 @@
 Quick Start
 ===========
 
-The repository provides an inference script for detecting syllable onset and
-offset times.
-
-
-Prepare your inputs
--------------------
-
-* Download the trained weights as described in the repository's checkpoints folder.
-* Use WAV filenames such as ``sub-01_run-01_trial-01.wav``.
-* For batch inference, prepare the subject TSV with list-format values in the ``Syllable`` column.
-
-Configure inference
--------------------
-
-Set these paths in the ``__main__`` section of ``inference.py``:
+After :doc:`installation`, process a single recording using the Python API:
 
 .. code-block:: python
 
-   WAV_FOLDER = "/path/to/subject/wav/files"
-   INPUT_TSV_PATH = "/path/to/input_tsv/sub-01.tsv"
-   OUTPUT_FOLDER = "/path/to/output/folder"
-   CHECKPOINT = "/path/to/checkpoints/best.pth"
+   from sylseg import process_subject
 
-The script processes the WAV files listed in the TSV and saves one output row
-per detected segment. Setting ``WAV_FOLDER`` to a single WAV file path returns
-onset and offset borders for that file, according to the repository README.
+   onsets, offsets = process_subject(
+       WAV_FOLDER="/path/to/recording.wav",
+       MODEL_VERSION="20260701",
+   )
+   print(onsets, offsets)
 
-See the `repository README <https://github.com/vahidashkani/SylSeg>`_ for details.
+The returned NumPy arrays contain boundary times in seconds. Single-file
+mode does not write output files.
+
+For a subject directory and annotation TSV, see :doc:`segmentation`.
+
+Online WAV replay
+-----------------
+
+.. code-block:: bash
+
+   python -m sylseg.online_inference --wav recording.wav --model-version 20260701 --expected-syllables 11
+
+Use a 16 kHz mono PCM16 WAV and replace 11 with the expected number of
+syllables in your trial. See :doc:`realtime` for calibration and live recording.
 
 Related documentation
 ---------------------
 
-* :doc:`tutorials`
+* :doc:`models`
+* :doc:`api`
