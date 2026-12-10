@@ -3,29 +3,30 @@ Installation
 
 SylSeg requires Python 3.10 or newer. A virtual environment is recommended.
 
-Install the development version
--------------------------------
+Install from PyPI
+-----------------
 
 .. code-block:: bash
 
    python -m venv sylseg_env
    source sylseg_env/bin/activate
    python -m pip install --upgrade pip
-   python -m pip install "git+https://github.com/vahidashkani/SylSeg.git@dev"
+   python -m pip install sylseg
 
-On Windows, activate with ``sylseg_env\Scripts\activate``. The development
-branch must contain the package configuration before this command works.
+On Windows, activate with ``sylseg_env\Scripts\activate``.
 
-Install from PyPI (planned)
----------------------------
-
-After the public release, installation will be available using:
+To upgrade an existing installation:
 
 .. code-block:: bash
 
-   python -m pip install sylseg
+   python -m pip install --upgrade sylseg
 
-This command is not yet a verified public release.
+Install the development version
+-------------------------------
+
+.. code-block:: bash
+
+   python -m pip install "git+https://github.com/vahidashkani/SylSeg.git@dev"
 
 Install for developers
 ----------------------

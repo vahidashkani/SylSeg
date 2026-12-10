@@ -8,13 +8,25 @@ SylSeg detects syllable onset and offset times using foundation models and signa
 
 ## Installation
 
-Python 3.10+ is required. Once the package changes are pushed to `dev`:
+Python 3.10 or newer is required.
+
+Install SylSeg from PyPI:
+
+```bash
+pip install sylseg
+```
+
+To upgrade SylSeg:
+
+```bash
+pip install --upgrade sylseg
+```
+
+To install the development version from GitHub:
 
 ```bash
 python -m pip install "git+https://github.com/vahidashkani/SylSeg.git@dev"
 ```
-
-The planned public PyPI installation is `pip install sylseg` (not yet released).
 
 ## Offline inference
 
