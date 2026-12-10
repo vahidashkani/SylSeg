@@ -9,7 +9,7 @@ It estimates syllable onset and offset events independently rather than
 transcribing speech.
 
 .. toctree::
-   :maxdepth: 1
+   :maxdepth: 5
    :caption: Contents
 
    installation
@@ -21,12 +21,14 @@ transcribing speech.
    Model and Performance <models>
    Module and Function Reference <api>
 
+
 About SylSeg
 ------------
 
 * :doc:`introduction` — motivation and research scope.
 * :doc:`architecture` — feature representation and temporal modeling.
 * :doc:`evaluation` — datasets, metrics and reported results.
+
 
 Research and citation
 ---------------------
@@ -37,9 +39,3 @@ Research and citation
 * :doc:`changelog`
 
 `Source code on GitHub <https://github.com/vahidashkani/SylSeg>`_
-
-html_theme_options = {
-    "navigation_depth": 4,
-    "collapse_navigation": True,
-    "titles_only": False,
-}
