@@ -36,6 +36,7 @@ Set these four paths in the `__main__` section inside the `inference` script:
 
 # Documentation details
 ------------------------
+You can find documentation details using below link.
 https://sylseg.readthedocs.io/en/latest/
 
 
