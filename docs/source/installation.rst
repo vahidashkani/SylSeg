@@ -14,6 +14,7 @@ The required dependencies to use the software are:
 - soundfile >= 0.13.1
 - matplotlib >= 3.10.8
 - scipy >= 1.15.3
+- huggingface_hub >= 0.33.0
 
 Install over pip
 ----------------
