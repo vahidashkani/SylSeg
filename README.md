@@ -1,10 +1,15 @@
 # SylSeg
 
+[![PyPI version](https://img.shields.io/pypi/v/sylseg)](https://pypi.org/project/SylSeg/)
+[![Python](https://img.shields.io/pypi/pyversions/sylseg)](https://pypi.org/project/SylSeg/)
+[![Downloads](https://static.pepy.tech/badge/sylseg)](https://pepy.tech/projects/sylseg)
+[![Documentation Status](https://readthedocs.org/projects/sylseg/badge/?version=latest)](https://sylseg.readthedocs.io/en/latest/)
+
+
 **Syllable Segmentation with Foundation Models**
 
 SylSeg detects syllable onset and offset times using foundation models and signal processing. It supports offline segmentation and online microphone or WAV replay inference.
 
-[![Documentation Status](https://readthedocs.org/projects/sylseg/badge/?version=latest)](https://sylseg.readthedocs.io/en/latest/)
 
 ## Installation
 
