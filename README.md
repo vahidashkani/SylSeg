@@ -1,5 +1,7 @@
 # SylSeg
 
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 [![PyPI version](https://img.shields.io/pypi/v/sylseg)](https://pypi.org/project/SylSeg/)
 [![Python](https://img.shields.io/pypi/pyversions/sylseg)](https://pypi.org/project/SylSeg/)
 [![Downloads](https://static.pepy.tech/badge/sylseg)](https://pepy.tech/projects/sylseg)
@@ -82,3 +84,7 @@ Weights are downloaded from [Hugging Face](https://huggingface.co/vahidashkanich
 ## Documentation
 
 https://sylseg.readthedocs.io/en/latest/
+
+## License
+
+SylSeg is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
