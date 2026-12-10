@@ -3,6 +3,30 @@ Installation
 
 SylSeg requires Python 3.10 or newer. A virtual environment is recommended.
 
+Dependencies
+------------
+
+The required dependencies to use the software are:
+
+* python >= 3.10
+* setuptools >= 68 (build dependency)
+* wheel (build dependency)
+* torch >= 2.7.1
+* torchaudio >= 2.7.1
+* transformers >= 4.53.3
+* numpy >= 2.2.6
+* pandas >= 2.3.3
+* soundfile >= 0.13.1
+* matplotlib >= 3.10.8
+* scipy >= 1.15.3
+* huggingface-hub >= 0.33.0
+* sounddevice >= 0.5.0
+* webrtcvad-wheels >= 2.0.14
+* openpyxl >= 3.1.5
+
+All required Python package dependencies are automatically
+installed when installing SylSeg through pip.
+
 Install from PyPI
 -----------------
 
