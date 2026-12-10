@@ -1,7 +1,17 @@
 Syllable Segmentation
 =====================
 
-SylSeg predicts the temporal locations of syllable starts (onsets) and ends (offsets).
+SylSeg predicts the temporal locations of syllable starts (onsets) and ends (offsets). 
+Dataset preparation
+-------------------
+
+Before running the segmentation code, make sure that:
+You have downloaded the latest trained model weights and placed them in the `checkpoints` folder. For more information, see the `checkpoints` folder in GitHub Repo.
+
+Your WAV files follow this naming format: `sub-01_run-01_trial-01.wav`
+
+Your input `.tsv`` file follows the required format. The Syllable column must contain values in list format.
+
 
 Input preparation
 -----------------
