@@ -5,14 +5,15 @@ Dependencies
 ------------
 The required dependencies to use the software are:
 
-torch >= 2.7.1
-torchaudio >= 2.7.1
-transformers >= 4.53.3
-numpy >= 2.2.6
-pandas >= 2.3.3
-soundfile >= 0.13.1
-matplotlib >= 3.10.8
-scipy >= 1.15.3
+- python >= 3.10
+- torch >= 2.7.1
+- torchaudio >= 2.7.1
+- transformers >= 4.53.3
+- numpy >= 2.2.6
+- pandas >= 2.3.3
+- soundfile >= 0.13.1
+- matplotlib >= 3.10.8
+- scipy >= 1.15.3
 
 Install over pip
 ----------------
