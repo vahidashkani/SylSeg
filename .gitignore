@@ -1,0 +1,28 @@
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Generated documentation
+docs/build/
+
+# Local backups
+docs_backup_*/
+
+# macOS files
+.DS_Store
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+
+# Local archives
+*.zip
+*.tar.gz
