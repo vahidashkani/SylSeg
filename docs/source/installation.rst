@@ -22,7 +22,7 @@ This section is currently under development.
 Install for developers
 ----------------------
 
-Alternatively, developers can fork or clone the `SylSeg GitHub
+Alternatively, developers can clone the `SylSeg GitHub
 repository <https://github.com/vahidashkani/SylSeg/>`_ to a
 desired location on their local machine.
 
@@ -58,15 +58,3 @@ desired location on their local machine.
    Replace ``/DIR`` with the absolute path to the directory
    containing the cloned SylSeg repository.
 
-.. note::
-
-   Python 3.10 is recommended. Using a dedicated virtual
-   environment helps avoid dependency conflicts with other
-   Python packages.
-
-
-
-Related documentation
----------------------
-
-* :doc:`troubleshooting`
