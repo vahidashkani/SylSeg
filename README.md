@@ -34,6 +34,10 @@ Set these four paths in the `__main__` section inside the `inference` script:
 * OUTPUT_FOLDER = "/path/to/output/folder"
 * CHECKPOINT = "/path/to/checkpoints/best.pth"
 
+# Documentation details
+------------------------
+https://sylseg.readthedocs.io/en/latest/
+
 
 
 
