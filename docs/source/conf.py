@@ -24,13 +24,11 @@ html_title = "SylSeg Documentation"
 html_static_path = ["_static"]
 
 html_theme_options = {
-    "navigation_depth": 1,
+    "navigation_depth": 4,
     "collapse_navigation": True,
     "sticky_navigation": True,
-    "logo_only": False,
     "includehidden": True,
-    "titles_only": True,
-    "style_nav_header_background": "#2980B9",
+    "titles_only": False,
 }
 
 html_css_files = ["css/custom.css"]
