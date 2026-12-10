@@ -35,7 +35,18 @@ Set these four paths in the `__main__` section inside the `inference` script:
 * CHECKPOINT = "/path/to/checkpoints/best.pth"
 
 
+[![Documentation Status](https://readthedocs.org/projects/sylseg/badge/?version=latest)](https://sylseg.readthedocs.io/en/latest/)
 
+## Documentation
+
+The official SylSeg documentation is available at:
+
+https://sylseg.readthedocs.io/en/latest/
+
+The documentation includes installation instructions,
+usage examples, syllable segmentation, syllable
+identification, model architecture, visualization,
+and performance evaluation.
 
 
 
