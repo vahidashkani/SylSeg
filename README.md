@@ -1,12 +1,10 @@
 # SylSeg
 
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-
-[![PyPI version](https://img.shields.io/pypi/v/sylseg)](https://pypi.org/project/SylSeg/)
-[![Python](https://img.shields.io/pypi/pyversions/sylseg)](https://pypi.org/project/SylSeg/)
-[![Downloads](https://static.pepy.tech/badge/sylseg)](https://pepy.tech/projects/sylseg)
+[![PyPI](https://img.shields.io/pypi/v/sylseg)](https://pypi.org/project/SylSeg/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://pypi.org/project/SylSeg/)
+[![Downloads](https://img.shields.io/pypi/dm/sylseg)](https://pypi.org/project/SylSeg/)
 [![Documentation Status](https://readthedocs.org/projects/sylseg/badge/?version=latest)](https://sylseg.readthedocs.io/en/latest/)
-
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 **Syllable Segmentation with Foundation Models**
 
