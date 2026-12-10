@@ -53,8 +53,9 @@ Segmentation example
    (b), using the Whisper-only configuration.
 
 The model produces separate onset and offset probability
-sequences. The exact inference thresholds and post-processing
-interface will be documented after the implementation is reviewed.
+sequences. The onset and offset thresholds select above-threshold probability regions.
+The merge distance controls alignment of nearby onset and offset borders
+before temporal ordering is enforced. See :doc:`configuration`.
 
 Python inference API
 --------------------
@@ -81,3 +82,20 @@ such as ``["pa", "ta"]``. The WAV filename is resolved relative to the WAV
 folder. Batch mode returns a DataFrame and writes a subject-named TSV with
 one row per detected segment. Labels are supplied by the input, not predicted
 by the segmentation model.
+
+Offline configuration
+---------------------
+
+.. code-block:: bash
+
+   sylseg-config --offline
+
+.. code-block:: python
+
+   from sylseg import process_subject, OfflineConfig
+
+   config = OfflineConfig.from_yaml("offline.yaml")
+   onsets, offsets = process_subject(WAV_FOLDER="recording.wav", config=config)
+
+The same configuration can be passed to batch inference. The ``config``
+argument also accepts a YAML path directly.

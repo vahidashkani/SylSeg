@@ -134,13 +134,21 @@ def load_model_weights_robust(model: nn.Module, ckpt_obj):
             print("   ", k)
 
 
-def create_model_for_test(device: torch.device, CHECKPOINT: str):
+def create_model_for_test(
+    device: torch.device,
+    CHECKPOINT: str,
+    local_files_only: bool = False,
+):
     """
     Create model and load trained checkpoint.
     """
 
     print("\nLoading Whisper model...")
-    asr_model = WhisperModel.from_pretrained("openai/whisper-tiny", output_attentions=True)
+    asr_model = WhisperModel.from_pretrained(
+        "openai/whisper-tiny",
+        output_attentions=True,
+        local_files_only=local_files_only,
+    )
     decoder_input_ids = (torch.tensor([[1, 1]])
         * asr_model.config.decoder_start_token_id)
 
@@ -314,7 +322,8 @@ def enforce_onset_offset_order(
     pred_on_frames: List[int],
     pred_off_frames: List[int],
     onset_probs: np.ndarray,
-    offset_probs: np.ndarray,) -> Tuple[List[int], List[int]]:
+    offset_probs: np.ndarray,
+    merge_distance_ms: float = MERGE_ONSET_OFFSET_DISTANCE_MS,) -> Tuple[List[int], List[int]]:
     """
     Enforce:
 
@@ -342,7 +351,7 @@ def enforce_onset_offset_order(
         merge_close_onset_offset_borders(
             pred_on_frames=pred_on_frames,
             pred_off_frames=pred_off_frames,
-            max_distance_ms=MERGE_ONSET_OFFSET_DISTANCE_MS,))
+            max_distance_ms=merge_distance_ms,))
 
     events = {}
 
@@ -492,7 +501,10 @@ def detect_onsets_offsets_from_wav(
     WAV_PATH: str,
     model,
     feature_extractor,
-    device: torch.device,):
+    device: torch.device,
+    onset_threshold: float = F1_THRESHOLD,
+    offset_threshold: float = F1_THRESHOLD,
+    merge_distance_ms: float = MERGE_ONSET_OFFSET_DISTANCE_MS,):
     """
     Run onset/offset detection for ONE WAV file.
 
@@ -578,7 +590,7 @@ def detect_onsets_offsets_from_wav(
         # -----------------------------------------------------
         pred_on_frames = detect_peaks_1d(
             onset_probs,
-            threshold=F1_THRESHOLD,
+            threshold=onset_threshold,
             min_distance=F1_MIN_DISTANCE,)
 
         # -----------------------------------------------------
@@ -586,7 +598,7 @@ def detect_onsets_offsets_from_wav(
         # -----------------------------------------------------
         pred_off_frames = detect_peaks_1d(
             offset_probs,
-            threshold=F1_THRESHOLD,
+            threshold=offset_threshold,
             min_distance=F1_MIN_DISTANCE,)
 
         # -----------------------------------------------------
@@ -598,7 +610,8 @@ def detect_onsets_offsets_from_wav(
             pred_on_frames=pred_on_frames,
             pred_off_frames=pred_off_frames,
             onset_probs=onset_probs,
-            offset_probs=offset_probs,)
+            offset_probs=offset_probs,
+            merge_distance_ms=merge_distance_ms,)
 
         prob_T = int(
             min(

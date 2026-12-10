@@ -9,8 +9,9 @@ Dependencies
 The required dependencies to use the software are:
 
 * python >= 3.10
-* setuptools >= 68 (build dependency)
+* setuptools >= 77 (build dependency)
 * wheel (build dependency)
+* PyYAML >= 6.0
 * torch >= 2.7.1
 * torchaudio >= 2.7.1
 * transformers >= 4.53.3
@@ -81,3 +82,14 @@ Verify installation
 
    python -c "import sylseg; print(sylseg.__version__)"
    python -m sylseg.online_inference --self-test
+
+Generate configuration files
+----------------------------
+
+.. code-block:: bash
+
+   sylseg-config --offline
+   sylseg-config --online
+
+These commands copy packaged templates into the current directory. See
+:doc:`configuration` for custom paths and all parameters.

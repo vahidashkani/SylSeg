@@ -8,6 +8,10 @@ Created on Fri Oct  2 14:40:54 2026
 
 from .checkpoints import download_checkpoint
 
+from .config import OfflineConfig
+from dataclasses import replace
+from pathlib import Path
+
 import io
 import os
 from contextlib import redirect_stdout
@@ -20,7 +24,7 @@ from .helper_functions.inference_helpers import (
 
 # =============================================================================
 # SUBJECT-LEVEL BATCH PROCESSING / SINGLE-WAV PROCESSING
-def process_subject(WAV_FOLDER: str, INPUT_TSV_PATH: str = None, OUTPUT_FOLDER: str = None, CHECKPOINT: str = None, MODEL_VERSION: str = None, LOCAL_FILES_ONLY: bool = False):
+def process_subject(WAV_FOLDER: str, INPUT_TSV_PATH: str = None, OUTPUT_FOLDER: str = None, CHECKPOINT: str = None, MODEL_VERSION: str = None, LOCAL_FILES_ONLY: bool = None, *, config=None):
     
     """
     Two modes are supported.
@@ -63,6 +67,32 @@ def process_subject(WAV_FOLDER: str, INPUT_TSV_PATH: str = None, OUTPUT_FOLDER: 
         offset_sec
     """
 
+    if config is None:
+        config = OfflineConfig()
+    elif isinstance(config, (str, os.PathLike)):
+        config = OfflineConfig.from_yaml(config)
+    elif not isinstance(config, OfflineConfig):
+        raise TypeError("config must be OfflineConfig or a YAML path")
+    overrides = {k: v for k, v in dict(checkpoint=CHECKPOINT, model_version=MODEL_VERSION,
+                 local_files_only=LOCAL_FILES_ONLY).items() if v is not None}
+    config = replace(config, **overrides)
+    CHECKPOINT = config.checkpoint
+    MODEL_VERSION = config.model_version
+    LOCAL_FILES_ONLY = config.local_files_only
+    selected = config.device
+    if selected == "auto":
+        selected = "cuda" if torch.cuda.is_available() else "cpu"
+    if selected == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA is unavailable")
+    if selected == "mps" and not torch.backends.mps.is_available():
+        raise RuntimeError("MPS is unavailable")
+    device = torch.device(selected)
+    if config.cpu_threads is not None:
+        torch.set_num_threads(config.cpu_threads)
+    detection_options = dict(onset_threshold=config.onset_threshold,
+                             offset_threshold=config.offset_threshold,
+                             merge_distance_ms=config.merge_distance_ms)
+
     # ---------------------------------------------------------
     # Checkpoint must exist in both modes
     if CHECKPOINT is None:
@@ -79,16 +109,12 @@ def process_subject(WAV_FOLDER: str, INPUT_TSV_PATH: str = None, OUTPUT_FOLDER: 
     # SINGLE-WAV MODE
     if os.path.isfile(WAV_FOLDER):
 
-        device = torch.device(
-            "cuda"
-            if torch.cuda.is_available()
-            else "cpu")
 
         # -----------------------------------------------------
         # Load feature extractor and model without extra prints
         with redirect_stdout(io.StringIO()):
-            feature_extractor = (AutoFeatureExtractor.from_pretrained("openai/whisper-tiny"))
-            model = create_model_for_test(device=device, CHECKPOINT=CHECKPOINT)
+            feature_extractor = (AutoFeatureExtractor.from_pretrained("openai/whisper-tiny", local_files_only=LOCAL_FILES_ONLY))
+            model = create_model_for_test(device=device, CHECKPOINT=CHECKPOINT, local_files_only=LOCAL_FILES_ONLY)
             
         # -----------------------------------------------------
         # Run model
@@ -97,7 +123,7 @@ def process_subject(WAV_FOLDER: str, INPUT_TSV_PATH: str = None, OUTPUT_FOLDER: 
             WAV_PATH=WAV_FOLDER,
             model=model,
             feature_extractor=feature_extractor,
-            device=device,)
+            device=device, **detection_options,)
 
         # -----------------------------------------------------
         # Print only onset and offset lists
@@ -164,10 +190,6 @@ def process_subject(WAV_FOLDER: str, INPUT_TSV_PATH: str = None, OUTPUT_FOLDER: 
     # ---------------------------------------------------------
     # Device
     # ---------------------------------------------------------
-    device = torch.device(
-        "cuda"
-        if torch.cuda.is_available()
-        else "cpu")
 
     print(f"DEVICE: {device}")
 
@@ -178,14 +200,15 @@ def process_subject(WAV_FOLDER: str, INPUT_TSV_PATH: str = None, OUTPUT_FOLDER: 
         "\nLoading feature extractor...")
 
     feature_extractor = (
-        AutoFeatureExtractor.from_pretrained("openai/whisper-tiny"))
+        AutoFeatureExtractor.from_pretrained("openai/whisper-tiny", local_files_only=LOCAL_FILES_ONLY))
 
     # ---------------------------------------------------------
     # Load model ONCE
     # ---------------------------------------------------------
     model = create_model_for_test(
         device=device,
-        CHECKPOINT=CHECKPOINT)
+        CHECKPOINT=CHECKPOINT,
+        local_files_only=LOCAL_FILES_ONLY)
 
     # ---------------------------------------------------------
     # Output rows
@@ -250,7 +273,7 @@ def process_subject(WAV_FOLDER: str, INPUT_TSV_PATH: str = None, OUTPUT_FOLDER: 
                 WAV_PATH=wav_path,
                 model=model,
                 feature_extractor=feature_extractor,
-                device=device,)
+                device=device, **detection_options,)
 
         except Exception as error:
             print(f"[ERROR] {error}")

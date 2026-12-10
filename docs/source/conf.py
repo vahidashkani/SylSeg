@@ -1,7 +1,7 @@
 project = "SylSeg"
 copyright = "2026, SylSeg Developers"
 author = "Vahid Ashkanichenarlogh"
-release = "0.1.0"
+release = "0.2.0"
 
 extensions = [
     "sphinx.ext.autodoc",

@@ -33,12 +33,22 @@ To install the development version from GitHub:
 python -m pip install "git+https://github.com/vahidashkani/SylSeg.git@dev"
 ```
 
+## Configuration (v0.2.0)
+
+```bash
+sylseg-config --offline
+sylseg-config --online
+```
+
+Edit the generated `offline.yaml` and `online.yaml` files. Use `--output PATH` for a custom destination and `--force` to overwrite an existing file.
+
 ## Offline inference
 
 ```python
-from sylseg import process_subject
+from sylseg import process_subject, OfflineConfig
 
-onsets, offsets = process_subject(WAV_FOLDER="recording.wav", MODEL_VERSION="20260701")
+config = OfflineConfig.from_yaml("offline.yaml")
+onsets, offsets = process_subject(WAV_FOLDER="recording.wav", config=config)
 ```
 
 Single-file mode returns two arrays in seconds and does not save files. For batch inference:
@@ -59,10 +69,10 @@ The TSV requires `subject`, `run`, `trial`, `syllable`, `wav_file` columns for o
 ## Online inference
 
 ```bash
-python -m sylseg.online_inference --wav recording.wav --model-version 20260701 --expected-syllables 11
+python -m sylseg.online_inference --config online.yaml --wav recording.wav --model-version 20260701 --expected-syllables 11
 ```
 
-Use 16 kHz mono PCM16 audio and set the expected count for your trial. Replay does not send UDP. For live microphone use, configure the experiment controller, UDP and calibration settings in an editable checkout before running without `--wav`.
+Use 16 kHz mono PCM16 audio and set the expected count for your trial. Replay does not send UDP. For live microphone use, configure the experiment controller, UDP and calibration settings in `online.yaml` before running without `--wav`. Outgoing UDP is disabled by default; live mode still creates a controller listener.
 
 ```bash
 python -m sylseg.online_inference --help
@@ -77,7 +87,7 @@ print(sylseg.list_checkpoint_versions())
 path = sylseg.download_checkpoint(version="20260701")
 ```
 
-Weights are downloaded from [Hugging Face](https://huggingface.co/vahidashkanichenarlog/segmentation) and cached locally. Both inference modes support dated versions, `latest`, and explicit local checkpoints. For cache-only retrieval use `LOCAL_FILES_ONLY=True` in offline inference or `--local-files-only` online, with an exact version. Separate Whisper resources may still need internet access.
+Weights are downloaded from [Hugging Face](https://huggingface.co/vahidashkanichenarlog/segmentation) and cached locally. Both inference modes support dated versions, `latest`, and explicit local checkpoints. For cache-only retrieval use `LOCAL_FILES_ONLY=True` in offline inference or `--local-files-only` online, with an exact version. Online checkpoint cache-only mode does not guarantee that separate Whisper resources are cached. Offline `local_files_only` is also passed to the Whisper loaders.
 
 ## Documentation
 

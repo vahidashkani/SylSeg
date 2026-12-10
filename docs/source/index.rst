@@ -9,17 +9,20 @@ It estimates syllable onset and offset events independently rather than
 transcribing speech.
 
 .. toctree::
-   :maxdepth: 5
+   :maxdepth: 1
    :caption: Contents
 
    installation
    Quick start tutorial <quickstart>
    segmentation
+   configuration
    identification
    Real-time Processing <realtime>
    visualization
    Model and Performance <models>
    Module and Function Reference <api>
+   troubleshooting
+   changelog
 
 
 About SylSeg

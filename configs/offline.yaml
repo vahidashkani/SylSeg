@@ -1,0 +1,11 @@
+# null uses the package's default checkpoint version.
+model_version: null
+checkpoint: null
+local_files_only: false
+# auto preserves the original CUDA-or-CPU selection.
+device: auto
+# Changes PyTorch's process-wide CPU thread count when set.
+cpu_threads: null
+onset_threshold: 0.5
+offset_threshold: 0.5
+merge_distance_ms: 20.0

@@ -21,21 +21,20 @@ default). Override it with ``--rms-threshold`` if appropriate.
 Live microphone and UDP
 -----------------------
 
-The current live mode is designed for an external experiment controller.
-Before running, review the settings in ``sylseg/online_inference.py`` in an
-editable checkout: ``UDP_TARGET_IP``, ``UDP_TARGET_PORT``, ``UDP_LISTEN_IP``,
-``UDP_LISTEN_PORT`` and calibration settings. The target IP is experiment-specific;
-do not use the supplied address without configuring your controller.
+Generate and edit the configuration without changing Python source:
 
 .. code-block:: bash
 
-   python -m sylseg.online_inference --model-version 20260701 --expected-syllables 11
+   sylseg-config --online
+   python -m sylseg.online_inference --config online.yaml
 
-By default the program listens on UDP port 5006 and sends events to port 5005
-at the configured target. Live calibration waits for the controller's TRIAL_END
-message. Incoming control packets use the configured ``<BBBBI`` struct format;
-consult the implementation for the full protocol. Stop with Ctrl+C, not Ctrl+Z
-(which suspends the process and can leave the port occupied).
+The live mode retains the external experiment-controller protocol. Set
+``udp_ip``, ``udp_port``, ``listen_ip`` and ``listen_port`` for your setup.
+Outgoing UDP is disabled by default (``no_udp: true``); set it to false
+only when a receiver is configured. Live mode still creates a UDP listener.
+With default calibration enabled and no calibration WAV, startup calibration
+uses the controller and waits for TRIAL_END. Incoming control packets use
+the configured ``<BBBBI`` struct format. Stop with Ctrl+C, not Ctrl+Z.
 
 Checkpoint selection
 --------------------
@@ -50,7 +49,7 @@ Outputs
 Results are saved under ``Online_Test_Results_RMS_Parallel_Model`` relative
 to the working directory, with timestamped run and trial folders. Outputs
 include boundary and diagnostic TSVs, latency Excel traces and acoustic plots.
-The pipeline records one additional second after the final accepted offset.
+By default, the pipeline records one additional second after the final accepted offset.
 
 Testing
 -------
@@ -61,3 +60,5 @@ Testing
    python -m sylseg.online_inference --self-test
 
 The self-test uses synthetic cases without requiring a checkpoint or microphone.
+
+See :doc:`configuration` for all online parameters and CLI precedence.

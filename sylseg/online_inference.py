@@ -20,7 +20,8 @@ import struct
 import threading
 import time
 import wave
-from dataclasses import dataclass, asdict, replace
+from dataclasses import dataclass, asdict, replace, fields
+import yaml
 from datetime import datetime
 from pathlib import Path
 import numpy as np
@@ -276,7 +277,7 @@ VAD_AUDIT_REJECTED = True        # Store VAD-denied requests and borders in audi
 MODEL_CHECKPOINT = './ckp/best_syllable_ckp.pth'
 #MODEL_DEVICE = 'auto'                # 'auto', 'cpu', 'mps' or 'cuda'
 
-MODEL_DEVICE = 'mps'
+MODEL_DEVICE = 'auto'
 MODEL_CPU_THREADS = 2               # Torch intra-op CPU threads for model (RMS remains free)
 # Optional true Linux per-thread CPU affinity. Example for 4+ available CPUs:
 # RMS_CPU_CORE_IDS = (0,) and MODEL_CPU_CORE_IDS = (1, 2).
@@ -328,7 +329,7 @@ MODEL_ONSET_COLOR = 'blue'
 MODEL_OFFSET_COLOR = 'black'
 
 # Outgoing UDP: magic, type, syllable, trial index, uint32 classifier clock (ms).
-UDP_TARGET_IP = '169.254.115.140'   # Other experiment computer
+UDP_TARGET_IP = '127.0.0.1'
 UDP_TARGET_PORT = 5005
 UDP_LISTEN_IP = '0.0.0.0'           # Bind locally for TRIAL_END/BLOCK_END
 UDP_LISTEN_PORT = 5006
@@ -338,7 +339,7 @@ UDP_TYPE_ONSET = 1
 UDP_SYLLABLE_UNKNOWN = 0
 UDP_RESERVED = 0                     # Reserved field for incoming control packets
 UDP_STRUCT_FORMAT = '<BBBBI'
-DISABLE_UDP_SEND = False
+DISABLE_UDP_SEND = True
 
 
 
@@ -438,6 +439,93 @@ class Settings:
     listen_port: int = UDP_LISTEN_PORT
     no_udp: bool = DISABLE_UDP_SEND
 
+    model_version: str | None = None
+    local_files_only: bool = False
+
+    rms_quiet_edge_frames: int = RMS_QUIET_EDGE_FRAMES
+    rms_onset_backtrack_frames: int = RMS_ONSET_BACKTRACK_FRAMES
+    conf_slope_weight: float = CONFIDENCE_SLOPE_WEIGHT
+    conf_distance_weight: float = CONFIDENCE_DISTANCE_WEIGHT
+    conf_contrast_weight: float = CONFIDENCE_CONTRAST_WEIGHT
+    conf_persistence_weight: float = CONFIDENCE_PERSISTENCE_WEIGHT
+    model_internal_wait_ms: float = MODEL_INTERNAL_WAIT_MS
+    model_internal_drop_fraction: float = MODEL_INTERNAL_DROP_FRACTION
+    model_internal_rebound_fraction: float = MODEL_INTERNAL_REBOUND_FRACTION
+    model_internal_match_ms: float = MODEL_INTERNAL_MATCH_MS
+    model_internal_head_gap_ms: float = MODEL_INTERNAL_HEAD_GAP_MS
+    use_cuda_amp: bool = USE_CUDA_AMP
+    model_fail_fast: bool = MODEL_FAIL_FAST
+    vad_audit_rejected: bool = VAD_AUDIT_REJECTED
+    post_trial_record_sec: float = POST_TRIAL_RECORD_SEC
+    rms_onset_color: str = RMS_ONSET_COLOR
+    rms_offset_color: str = RMS_OFFSET_COLOR
+    model_onset_color: str = MODEL_ONSET_COLOR
+    model_offset_color: str = MODEL_OFFSET_COLOR
+
+    @classmethod
+    def from_yaml(cls, path):
+        with Path(path).open(encoding="utf-8") as stream:
+            data = yaml.safe_load(stream)
+
+        if data is None:
+            data = {}
+
+        if not isinstance(data, dict):
+            raise ValueError("Online YAML must contain a mapping")
+
+        unknown = set(data) - {f.name for f in fields(cls)}
+        if unknown:
+            raise ValueError(f"Unknown online settings: {unknown}")
+
+        defaults = cls()
+
+        for name, value in data.items():
+            default = getattr(defaults, name)
+
+            if isinstance(default, bool):
+                if type(value) is not bool:
+                    raise ValueError(f"{name} must be boolean")
+
+            elif isinstance(default, int):
+                if type(value) is not int:
+                    raise ValueError(f"{name} must be an integer")
+
+            elif isinstance(default, float):
+                if type(value) not in (int, float) or not np.isfinite(value):
+                    raise ValueError(f"{name} must be a finite number")
+
+            elif isinstance(default, str):
+                if not isinstance(value, str):
+                    raise ValueError(f"{name} must be a string")
+
+        for name in ("rms_cpu_core_ids", "model_cpu_core_ids"):
+            if data.get(name) is not None:
+                value = data[name]
+                if not isinstance(value, (list, tuple)):
+                    raise ValueError(f"{name} must be a list or null")
+                if any(type(x) is not int or x < 0 for x in value):
+                    raise ValueError(f"Invalid CPU IDs in {name}")
+                data[name] = tuple(value)
+
+        for name in ("model_version", "wav", "calibration_wav_path"):
+            value = data.get(name)
+            if value is not None and not isinstance(value, str):
+                raise ValueError(f"{name} must be a string or null")
+
+        return validate_settings(cls(**data))
+
+    def to_yaml(self, path):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", encoding="utf-8") as stream:
+            yaml.safe_dump(
+                asdict(self),
+                stream,
+                sort_keys=False,
+                default_flow_style=False,
+            )
+
+
 
 def validate_settings(p):
     if p.sample_rate != 16000 or WIN_LENGTH != 400 or HOP_LENGTH != 320:
@@ -480,8 +568,19 @@ def validate_settings(p):
         raise ValueError('Invalid RMS shape/onset acoustic validation parameters')
     if p.activity_min_frames < 1 or p.activity_release_frames < 1:
         raise ValueError('Invalid activity gate frame counts')
-    if abs(CONFIDENCE_SLOPE_WEIGHT + CONFIDENCE_DISTANCE_WEIGHT +
-           CONFIDENCE_CONTRAST_WEIGHT + CONFIDENCE_PERSISTENCE_WEIGHT - 1.) > 1e-6:
+    weights = (p.conf_slope_weight, p.conf_distance_weight, p.conf_contrast_weight, p.conf_persistence_weight)
+    if any(not np.isfinite(w) or w < 0 for w in weights):
+        raise ValueError('Confidence weights must be finite and nonnegative')
+    if p.rms_quiet_edge_frames < 1 or p.rms_onset_backtrack_frames < 0:
+        raise ValueError('Invalid RMS quiet-edge settings')
+    if any(not np.isfinite(v) or v < 0 for v in (p.model_internal_wait_ms, p.model_internal_match_ms, p.model_internal_head_gap_ms, p.post_trial_record_sec)):
+        raise ValueError('Invalid timing settings')
+    if not 0 < p.model_internal_drop_fraction < 1 or not 0 < p.model_internal_rebound_fraction < 1:
+        raise ValueError('Invalid internal split fractions')
+    if p.cpu_threads < 1 or p.model_device not in ('auto', 'cpu', 'cuda', 'mps'):
+        raise ValueError('Invalid model device or CPU thread count')
+    if abs(p.conf_slope_weight + p.conf_distance_weight +
+           p.conf_contrast_weight + p.conf_persistence_weight - 1.) > 1e-6:
         raise ValueError('Confidence weights must sum to 1')
     if p.wav is not None and p.trials == 0:
         p.trials = 1
@@ -1069,7 +1168,7 @@ def int16_to_test_style_float(audio_int16):
     return np.asarray(audio_int16, dtype=np.float32) / 32768.0
 
 
-def infer_exact_trained_model(audio_int16, device, model, feature_extractor):
+def infer_exact_trained_model(audio_int16, device, model, feature_extractor, use_cuda_amp=USE_CUDA_AMP):
     """Exact three-input model forward from provided script; returns frame probabilities."""
     started = time.perf_counter()
     wav_float_np = int16_to_test_style_float(audio_int16)
@@ -1083,7 +1182,7 @@ def infer_exact_trained_model(audio_int16, device, model, feature_extractor):
                                      return_tensors='pt', sampling_rate=SAMPLE_RATE).input_features
         asr_in = asr_feat.unsqueeze(0).to(device)
         wav_in = wav.unsqueeze(0).to(device)
-        if device.type == 'cuda' and USE_CUDA_AMP:
+        if device.type == 'cuda' and use_cuda_amp:
             with torch.autocast(device_type='cuda', dtype=torch.float16):
                 onset_logits, offset_logits = model(asr_in, wav_in, frame_reference)
         else:
@@ -1236,7 +1335,7 @@ class ModelWorker:
             try:
                 if self.inference_override is None:
                     onset, offset, runtime = infer_exact_trained_model(
-                        req['audio'], self.device, self.model, self.extractor)
+                        req['audio'], self.device, self.model, self.extractor, self.cfg.use_cuda_amp)
                 else:
                     onset, offset, runtime = self.inference_override(req)
                 min_frames = max(1, round(self.cfg.model_peak_min_distance_ms * SAMPLE_RATE / (1000 * HOP_LENGTH)))
@@ -1262,7 +1361,7 @@ class ModelWorker:
                                       inference_ms=np.nan, peaks=[],
                                       error=self.error, scope_lo=req['scope_lo'], scope_hi=req['scope_hi']))
                 print(f'[MODEL ERROR] {self.error}', flush=True)
-                if MODEL_FAIL_FAST:
+                if self.cfg.model_fail_fast:
                     self.busy.clear()
                     break
             self.busy.clear()
@@ -1607,10 +1706,10 @@ class AcousticDetector:
         distance = float(np.clip(depth / max(1., depth_scale), 0., 1.))
         contrast = float(np.clip(abs(previous-t) / max(1.,self.cfg.conf_distance_scale), 0., 1.))
         persistence = float(np.clip(frames / max(1.,self.cfg.rms_confirm_min_frames + 1), 0., 1.))
-        return float(CONFIDENCE_SLOPE_WEIGHT*slope +
-                     CONFIDENCE_DISTANCE_WEIGHT*distance +
-                     CONFIDENCE_CONTRAST_WEIGHT*contrast +
-                     CONFIDENCE_PERSISTENCE_WEIGHT*persistence)
+        return float(self.cfg.conf_slope_weight*slope +
+                     self.cfg.conf_distance_weight*distance +
+                     self.cfg.conf_contrast_weight*contrast +
+                     self.cfg.conf_persistence_weight*persistence)
 
     def _finish_crossing(self, frame_index, why):
         """Classify a candidate as strong-RMS or weak-MODEL after new-side evidence."""
@@ -1903,7 +2002,7 @@ class Trial:
         # of the recorded dip. Other requests require current VAD support.
         if not local_speech and not self.vad.currently_confirmed:
             self.vad_denied_requests += 1
-            if VAD_AUDIT_REJECTED:
+            if self.cfg.vad_audit_rejected:
                 self.audit.append(dict(source='vad', kind='', sample=scope_start,
                                        reason='vad_no_speech_model_request', accepted=0))
             return False
@@ -2155,7 +2254,7 @@ class Trial:
             if pending:
                 return False
             self.vad_denied_borders += 1
-            if VAD_AUDIT_REJECTED:
+            if self.cfg.vad_audit_rejected:
                 self.audit.append(dict(kind=item['kind'], sample=item['sample'],
                                        source=item['source'], probability=item.get('model_probability',np.nan),
                                        confidence=item.get('acoustic_confidence',np.nan),
@@ -2269,9 +2368,9 @@ class Trial:
         peak = max(f['rms'] for f in before)
         if peak < max(center['entry_threshold'], center['activity_gate'] * 2):
             return
-        if valley > peak * (1 - MODEL_INTERNAL_DROP_FRACTION):
+        if valley > peak * (1 - self.cfg.model_internal_drop_fraction):
             return
-        rebound = max(valley * (1 + MODEL_INTERNAL_REBOUND_FRACTION), valley + 80)
+        rebound = max(valley * (1 + self.cfg.model_internal_rebound_fraction), valley + 80)
         if not any(min(a['rms'], b['rms']) >= rebound for a, b in zip(after, after[1:])):
             return
         # A gap near the noise floor is the responsibility of the ordinary
@@ -2297,8 +2396,8 @@ class Trial:
 
     def match_internal_model_splits(self, result):
         """Require paired neural peaks for the weaker, RMS-ambiguous split."""
-        radius = round(MODEL_INTERNAL_MATCH_MS * SAMPLE_RATE/1000)
-        max_gap = round(MODEL_INTERNAL_HEAD_GAP_MS * SAMPLE_RATE/1000)
+        radius = round(self.cfg.model_internal_match_ms * SAMPLE_RATE/1000)
+        max_gap = round(self.cfg.model_internal_head_gap_ms * SAMPLE_RATE/1000)
         assigned = set()
         for item in self.pending_rms_crossings:
             if not item.get('internal_split'):
@@ -2358,7 +2457,7 @@ class Trial:
             if result['error']:
                 self.audit.append(dict(source='model_fallback', reason=result['error'],
                                        accepted=0, sample=np.nan))
-                if MODEL_FAIL_FAST:
+                if self.cfg.model_fail_fast:
                     raise RuntimeError(result['error'])
                 continue
             paired_peaks = self.match_internal_model_splits(result)
@@ -2445,7 +2544,7 @@ class Trial:
             edge = item['frame']
             max_frames = round(self.cfg.rms_candidate_max_wait_ms * SAMPLE_RATE /
                                (1000 * HOP_LENGTH))
-            if len(evidence) - edge > max_frames + RMS_QUIET_EDGE_FRAMES:
+            if len(evidence) - edge > max_frames + self.cfg.rms_quiet_edge_frames:
                 return
             # A prior quiet gap could belong to another syllable. Only retire
             # shallow crossings that occurred within the still-audible tail.
@@ -2454,13 +2553,13 @@ class Trial:
             for frame in evidence[first:edge]:
                 prior_quiet = (prior_quiet + 1 if frame['raw_rms'] <= frame['activity_gate']
                                else 0)
-                if prior_quiet >= RMS_QUIET_EDGE_FRAMES:
+                if prior_quiet >= self.cfg.rms_quiet_edge_frames:
                     return
             quiet_start = len(evidence)
             while (quiet_start > edge and
                    evidence[quiet_start-1]['raw_rms'] <= evidence[quiet_start-1]['activity_gate']):
                 quiet_start -= 1
-            if len(evidence) - quiet_start < RMS_QUIET_EDGE_FRAMES:
+            if len(evidence) - quiet_start < self.cfg.rms_quiet_edge_frames:
                 return
             border = quiet_start * HOP_LENGTH + WIN_LENGTH//2
             if border - self.arbiter.last_onset < self.cfg.min_segment_ms * SAMPLE_RATE/1000:
@@ -2482,14 +2581,14 @@ class Trial:
         evidence = self.scanner.evidence
         edge = item['frame']
         start = edge
-        while start > max(0, edge-RMS_ONSET_BACKTRACK_FRAMES):
+        while start > max(0, edge-self.cfg.rms_onset_backtrack_frames):
             previous, current = evidence[start-1], evidence[start]
             if not previous['activity_gate'] < previous['raw_rms'] < current['raw_rms']:
                 break
             start -= 1
-        if start == edge or start < RMS_QUIET_EDGE_FRAMES:
+        if start == edge or start < self.cfg.rms_quiet_edge_frames:
             return item
-        quiet = evidence[start-RMS_QUIET_EDGE_FRAMES:start]
+        quiet = evidence[start-self.cfg.rms_quiet_edge_frames:start]
         sample = start * HOP_LENGTH + WIN_LENGTH//2
         if (sample <= self.arbiter.last_sample or
                 not all(f['raw_rms'] <= f['activity_gate'] for f in quiet)):
@@ -2523,7 +2622,7 @@ class Trial:
             if item.get('internal_split'):
                 waiting = (model is None and not item.get('model_checked') and
                            latest_sample-item['classified_at_sample'] <
-                           MODEL_INTERNAL_WAIT_MS*SAMPLE_RATE/1000)
+                           self.cfg.model_internal_wait_ms*SAMPLE_RATE/1000)
                 if waiting and sample > self.arbiter.last_sample:
                     break
                 self.pending_rms_crossings.pop(0)
@@ -2619,7 +2718,7 @@ class Trial:
                 remaining.append(item)
             else:
                 self.vad_denied_requests += 1
-                if VAD_AUDIT_REJECTED:
+                if self.cfg.vad_audit_rejected:
                     self.audit.append(dict(kind=item['kind'], sample=item['sample'],
                                source='vad', accepted=0, reason='model_request_'+why))
         self.pending_vad_model_crossings=remaining
@@ -2685,7 +2784,7 @@ class Trial:
                 self.pending_vad_model_crossings.append(crossing)
             else:
                 self.vad_denied_requests += 1
-                if VAD_AUDIT_REJECTED:
+                if self.cfg.vad_audit_rejected:
                     self.audit.append(dict(kind=crossing['kind'],sample=crossing['sample'],
                         source='vad',accepted=0,reason='model_request_'+reason))
 
@@ -2720,14 +2819,14 @@ class Trial:
         Use the accepted offset's audio-sample position, not UDP send time.
         Existing lookahead already recorded counts toward the one-second tail.
         """
-        if not self.arbiter.offsets or POST_TRIAL_RECORD_SEC <= 0:
+        if not self.arbiter.offsets or self.cfg.post_trial_record_sec <= 0:
             return
         src = self.source
         last_offset_sample = round(self.arbiter.offsets[-1] * SAMPLE_RATE)
-        tail_samples = round(POST_TRIAL_RECORD_SEC * SAMPLE_RATE)
+        tail_samples = round(self.cfg.post_trial_record_sec * SAMPLE_RATE)
         target = last_offset_sample + tail_samples
         # Guard against a stalled device, without adding artificial silence.
-        deadline = time.perf_counter() + POST_TRIAL_RECORD_SEC + 2.0
+        deadline = time.perf_counter() + self.cfg.post_trial_record_sec + 2.0
         with src.cv:
             while src.n < target and not src.closed and not src.error:
                 remaining = deadline - time.perf_counter()
@@ -2740,14 +2839,14 @@ class Trial:
             raise RuntimeError(error)
         if recorded < target:
             message = (f'Post-offset audio incomplete: {max(0, recorded-last_offset_sample)/SAMPLE_RATE:.3f}s '
-                       f'of {POST_TRIAL_RECORD_SEC:.3f}s available')
+                       f'of {self.cfg.post_trial_record_sec:.3f}s available')
             if self.cfg.wav:
                 # A replay cannot contain audio beyond the source file's EOF.
                 print(f'[WARNING] {message} (WAV EOF or timeout)', flush=True)
             else:
                 raise RuntimeError(message)
         else:
-            print(f'[RECORD] Last offset + {POST_TRIAL_RECORD_SEC:.1f}s captured; '
+            print(f'[RECORD] Last offset + {self.cfg.post_trial_record_sec:.1f}s captured; '
                   'no additional detection or UDP.', flush=True)
 
     def run(self, sock, listener):
@@ -2905,10 +3004,10 @@ class Trial:
             axes[1].plot(evidence['time_sec'], evidence['activity_gate'],
                          color='purple', lw=.8, alpha=.6, label='Weak activity gate')
         colors = {
-            ('onset', 'acoustic_rms'):(RMS_ONSET_COLOR, 'RMS onset'),
-            ('offset', 'acoustic_rms'):(RMS_OFFSET_COLOR, 'RMS offset'),
-            ('onset', 'model_fallback'):(MODEL_ONSET_COLOR, 'Model onset'),
-            ('offset', 'model_fallback'):(MODEL_OFFSET_COLOR, 'Model offset'),
+            ('onset', 'acoustic_rms'):(self.cfg.rms_onset_color, 'RMS onset'),
+            ('offset', 'acoustic_rms'):(self.cfg.rms_offset_color, 'RMS offset'),
+            ('onset', 'model_fallback'):(self.cfg.model_onset_color, 'Model onset'),
+            ('offset', 'model_fallback'):(self.cfg.model_offset_color, 'Model offset'),
         }
         used = set()
         for row in self.events:
@@ -3432,6 +3531,7 @@ def self_test():
 
 def main():
     parser = argparse.ArgumentParser(description='Live syllable borders or local WAV replay.')
+    parser.add_argument('--config', help='Path to online YAML configuration')
     parser.add_argument('--self-test', action='store_true')
     parser.add_argument('--wav', help='Replay a 16 kHz mono PCM16 WAV without sending UDP')
     parser.add_argument('--checkpoint', help='Path to the trained .pth checkpoint')
@@ -3443,30 +3543,45 @@ def main():
                         help='Number of onset/offset pairs in the trial')
     args = parser.parse_args()
 
-    p = Settings()
+    p = Settings.from_yaml(args.config) if args.config else Settings()
+
     if args.self_test or p.self_test:
         self_test()
         return
-    if args.wav:
+
+    if args.wav is not None:
         p.wav = args.wav
+
+    if p.wav:
         p.no_udp = True
-    if args.checkpoint:
-        p.checkpoint = args.checkpoint
-    elif not args.self_test and not SELF_TEST:
-        from .checkpoints import download_checkpoint
-        p.checkpoint = download_checkpoint(
-            version=args.model_version,
-            local_files_only=args.local_files_only,
-        )
-        print(f'SylSeg checkpoint: {p.checkpoint}')
+
+    if args.model_version is not None:
+        p.model_version = args.model_version
+
+    if args.local_files_only:
+        p.local_files_only = True
+
     if args.rms_threshold is not None:
         if not p.wav:
             parser.error('--rms-threshold is for WAV replay')
         p.rms_threshold = args.rms_threshold
         p.calibration_enabled = False
+
     if args.expected_syllables is not None:
         p.required = args.expected_syllables
+
     p = validate_settings(p)
+
+    if args.checkpoint:
+        p.checkpoint = args.checkpoint
+    elif args.model_version is not None or p.checkpoint == MODEL_CHECKPOINT:
+        from .checkpoints import download_checkpoint
+        p.checkpoint = download_checkpoint(
+            version=p.model_version,
+            local_files_only=p.local_files_only,
+        )
+        print(f'SylSeg checkpoint: {p.checkpoint}')
+
     root = Path(p.output_dir)/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
     root.mkdir(parents=True, exist_ok=True)
     # Calibration/control protocol is preserved; Trial enforces owned internal valleys.
