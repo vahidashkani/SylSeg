@@ -28,7 +28,6 @@ html_theme_options = {
     "collapse_navigation": True,
     "sticky_navigation": True,
     "logo_only": False,
-    "display_version": True,
     "includehidden": True,
     "titles_only": True,
     "style_nav_header_background": "#2980B9",
