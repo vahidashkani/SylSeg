@@ -19,7 +19,7 @@ exclude_patterns = []
 language = "en"
 
 html_theme = "sphinx_rtd_theme"
-html_logo = "_static/images/Logo.png"
+html_logo = "_static/images/Logo_v2.png"
 html_title = "SylSeg Documentation"
 html_static_path = ["_static"]
 
