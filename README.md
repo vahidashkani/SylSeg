@@ -36,6 +36,8 @@ Set these four paths in the `__main__` section inside the `inference` script:
 
 # Documentation details
 ------------------------
+[![Documentation Status](https://readthedocs.org/projects/sylseg/badge/?version=latest)](https://sylseg.readthedocs.io/en/latest/)
+
 You can find documentation details using below link.
 
 https://sylseg.readthedocs.io/en/latest/
